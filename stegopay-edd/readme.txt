@@ -4,7 +4,7 @@ Tags: easy digital downloads, crypto, bitcoin, usdt, payments
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.1.0
+Stable tag: 0.2.0
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -36,6 +36,9 @@ Refunds are not automatic: send them from your own wallet, then mark the order r
 3. Downloads > Settings > Payments > General: tick Cryptocurrency under Active Gateways.
 
 == Changelog ==
+
+= 0.2.0 =
+* A small "Powered by StegoPay" line under the payment method at checkout. On by default; hide it under Downloads > Settings > Payments > Crypto (StegoPay).
 
 = 0.1.0 =
 * First release.

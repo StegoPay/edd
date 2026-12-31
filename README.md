@@ -15,9 +15,10 @@ For Easy Digital Downloads 3.1 or later (tested on EDD 3.7.4, WordPress 7.2, PHP
 4. Test first: turn on EDD's own **Test Mode** (same page). The plugin then uses your test keys. Buy something, check
    the order turns *Completed*, then turn Test Mode off.
 
-Buyers see the payment method as **Cryptocurrency** (change it with *Checkout label*). Nothing they see at your store
-names StegoPay: the gateway id in checkout links is `cryptocurrency` too. The method is hidden at checkout until the
-keys for the current mode are in.
+Buyers see the payment method as **Cryptocurrency** (change it with *Checkout label*), with a small, muted "Powered by
+StegoPay" line under it that links to stegopay.com. The line is on by default; tick *Powered by: Hide* to remove it.
+The gateway id in checkout links stays `cryptocurrency`. The method is hidden at checkout until the keys for the
+current mode are in.
 
 ## Settings
 | Setting | Default | |
@@ -25,6 +26,7 @@ keys for the current mode are in.
 | Checkout label | Cryptocurrency | what buyers see |
 | Checkout description | "Pay with USDT, USDC, Bitcoin and other coins…" | shown under the method |
 | Late payments | off | ticked: orders paid in full after the 30-minute price window go **On Hold** instead of completing |
+| Powered by | not ticked | ticked: hides the small "Powered by StegoPay" line under the method |
 
 ## What happens when
 Placing the order creates a *Pending* order and sends the buyer to the checkout. Placing it again with the same cart
@@ -71,7 +73,8 @@ amount and currency, and the return links. Checking out again reused it; a chang
 and a stale timestamp got 401; a "paid" webhook while the payment was still open changed nothing. After marking it
 paid with the test API, the paid webhook completed the order once (transaction id = payment id), and repeats
 answered "already recorded". An older checkout paid after that left the order Completed with a paid-twice note. A
-buyer who went back (order Failed) and then paid got a Completed order. No page a buyer sees names StegoPay.
+buyer who went back (order Failed) and then paid got a Completed order. (That run was before the "Powered by" line,
+which was checked separately: shown by default, gone when hidden.)
 
 ## License
 GPL-2.0-or-later, like Easy Digital Downloads and WordPress. See [LICENSE](LICENSE).

@@ -27,6 +27,8 @@ function stegopay_edd_options(): array
     }
     $o['test_mode'] = edd_is_test_mode() ? 'yes' : 'no';
     $o['accept_late'] = (string) edd_get_option('stegopay_hold_late', '') === '1' ? 'no' : 'yes';
+    // EDD drops unticked checkboxes, so the box is "hide": never ticked means the line shows
+    $o['powered_by'] = (string) edd_get_option('stegopay_hide_powered_by', '') === '1' ? 'no' : 'yes';
     // Local tests only; Logic accepts https, or plain http to 127.0.0.1 when STEGOPAY_EDD_ALLOW_LOCAL_HTTP=1.
     $o['api_base'] = (string) apply_filters('stegopay_edd_api_base', '');
     return $o;
@@ -72,13 +74,16 @@ add_filter('edd_enabled_payment_gateways', function ($gateways) {
     return $gateways;
 });
 
-// No card form: a line saying where the buyer goes next.
+// No card form: a line saying where the buyer goes next, and the powered-by line.
 add_action('edd_' . STEGOPAY_EDD_ID . '_cc_form', function () {
     $d = trim((string) edd_get_option('stegopay_description', ''));
     if ($d === '') {
         $d = 'Pay with USDT, USDC, Bitcoin and other coins. You will choose the coin on the next page.';
     }
-    echo '<fieldset id="edd_cryptocurrency_fields"><p class="edd-cryptocurrency-description">' . esc_html($d) . '</p></fieldset>';
+    // then the small "Powered by StegoPay" line (fixed HTML), unless the merchant hid it
+    echo '<fieldset id="edd_cryptocurrency_fields"><p class="edd-cryptocurrency-description">' . esc_html($d) . '</p>'
+        . \StegoPay\EDD\Logic::poweredBy(\StegoPay\EDD\Logic::settings(stegopay_edd_options())) // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed markup
+        . '</fieldset>';
 });
 
 add_filter('edd_settings_sections_gateways', function ($sections) {
@@ -107,6 +112,8 @@ add_filter('edd_settings_gateways', function ($settings) {
                                    'desc' => 'Shown under the payment method. Default: "Pay with USDT, USDC, Bitcoin and other coins. You will choose the coin on the next page."'],
         'stegopay_hold_late' => ['id' => 'stegopay_hold_late', 'name' => 'Late payments', 'type' => 'checkbox',
                                  'desc' => 'Put orders paid in full after the 30-minute price window on hold instead of completing them (the coin\'s price may have moved).'],
+        'stegopay_hide_powered_by' => ['id' => 'stegopay_hide_powered_by', 'name' => 'Powered by', 'type' => 'checkbox',
+                                       'desc' => 'Hide the small "Powered by StegoPay" line under the payment method at checkout (shown by default).'],
         'stegopay_notes' => [
             'id' => 'stegopay_notes',
             'name' => 'Good to know',
